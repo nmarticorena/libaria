@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.5)
 project(libaria)
 
 set(CMAKE_BUILD_TYPE Release)
@@ -8,7 +8,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-format -Wno-format-security")
 
-find_package(catkin REQUIRED)
+# find_package(catkin REQUIRED)
+find_package(ament_cmake REQUIRED)
 
 
 ###################################
@@ -20,18 +21,16 @@ find_package(catkin REQUIRED)
 ## LIBRARIES: libraries you create in this project that dependent projects also need
 ## CATKIN_DEPENDS: catkin_packages dependent projects also need
 ## DEPENDS: system dependencies of this project that dependent projects also need
-catkin_package(
-  LIBRARIES Aria ArNetworking
-)
+# catkin_package(
+#   LIBRARIES Aria ArNetworking
+# )
 
 ###########
 ## Build ##
 ###########
 
 include_directories(
-  ${catkin_INCLUDE_DIRS}
-  include
-  ArNetworking/include
+  include ArNetworking/include include/Aria
 )
 
 set(ARIA_SRC
@@ -240,22 +239,51 @@ set(AR_NETWORKING_SRC
 add_library(Aria SHARED ${ARIA_SRC})
 add_library(ArNetworking SHARED ${AR_NETWORKING_SRC})
 
+
+
 #############
 ## Install ##
 #############
 
-install(TARGETS Aria ArNetworking
-   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+# install(TARGETS Aria ArNetworking
+#    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+#    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+#    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+# )
+
+# install(TARGETS Aria ArNetworking
+#   DESTINATION lib/${PROJECT_NAME})
+
+install(TARGETS Aria
+   EXPORT Aria
+   ARCHIVE DESTINATION lib/${PROJECT_NAME}
+   LIBRARY DESTINATION lib/${PROJECT_NAME}
+   RUNTIME DESTINATION bin/${PROJECT_NAME}
+   INCLUDES DESTINATION include
+)
+
+install(TARGETS ArNetworking
+   EXPORT ArNetworking
+   ARCHIVE DESTINATION lib/${PROJECT_NAME}
+   LIBRARY DESTINATION lib/${PROJECT_NAME}
+   RUNTIME DESTINATION bin/${PROJECT_NAME}
+   INCLUDES DESTINATION include
 )
 
 install(DIRECTORY include/Aria/
-  DESTINATION ${CATKIN_GLOBAL_INCLUDE_DESTINATION}/Aria
+  DESTINATION include/Aria
   FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
 )
 
 install(DIRECTORY ArNetworking/include/
-  DESTINATION ${CATKIN_GLOBAL_INCLUDE_DESTINATION}/ArNetworking
+  DESTINATION include/ArNetworking
   FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
 )
+
+# ament_export_include_directories(include/Aria include/ArNetworking)
+
+# ament_export_libraries(Aria ArNetworking)
+
+ament_export_targets(Aria ArNetworking HAS_LIBRARY_TARGET)
+
+ament_package()
